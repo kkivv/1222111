@@ -93,23 +93,6 @@ struct TodayView: View {
           .fullScreenCover(isPresented: $showEmergency) {
             EmergencyAlert()
               .presentationBackground(.clear)
-          } message: {
-            Text("""
-            校园报警电话
-            
-            固定电话
-            0579-82232110
-            手机短号（移动、联通）
-            666110
-
-
-            附属医院急诊电话
-
-            固定电话
-            0579-89163755
-            手机短号（移动、联通）
-            666120
-            """)
           }
         }.padding(.top, 8)
         TimelineView(.everyMinute) { time in
