@@ -65,60 +65,47 @@ struct TodayView: View {
   @Environment(\.scenePhase) private var phase
   @AppStorage("courseAdvance") private var advance = 15
 
+  private var homeHeader: some View {
+    HStack(spacing: 12) {
+      CampusHeader(refresh: refresh)
+      HStack(alignment: .bottom, spacing: 10) {
+        Button {
+          showEmergency = true
+        } label: {
+          Image(systemName: "light.beacon.max.fill")
+            .font(.system(size: 20, weight: .semibold))
+            .foregroundStyle(.red)
+            .frame(width: 44, height: 44)
+            .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .campusGlass(.red)
+        .accessibilityLabel("CALL！")
+
+        Menu {
+          Button("选取图片", systemImage: "photo") { choosingPhoto = true }
+        } label: {
+          GinkgoScanIcon()
+        } primaryAction: {
+          scanSource = ScanSource(photo: nil)
+        }
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .accessibilityLabel("扫一扫")
+        .accessibilityHint("轻点扫码，长按可选取图片")
+      }
+      .offset(y: -12)
+      .fullScreenCover(isPresented: $showEmergency) {
+        EmergencyAlert()
+          .presentationBackground(.clear)
+      }
+    }.padding(.top, 8)
+  }
+
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 24) {
-        HStack(spacing: 12) {
-          CampusHeader(refresh: refresh)
-          HStack(alignment: .bottom, spacing: 10) {
-            Button {
-              showEmergency = true
-            } label: {
-              Image(systemName: "light.beacon.max.fill")
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(.red)
-                .frame(width: 44, height: 44)
-                .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .campusGlass(.red)
-            .accessibilityLabel("CALL！")
-
-            Menu {
-              Button("选取图片", systemImage: "photo") { choosingPhoto = true }
-            } label: {
-              GinkgoScanIcon()
-            } primaryAction: {
-              scanSource = ScanSource(photo: nil)
-            }
-            .buttonStyle(.plain)
-            .menuIndicator(.hidden)
-            .accessibilityLabel("扫一扫")
-            .accessibilityHint("轻点扫码，长按可选取图片")
-          }
-          .offset(y: -12)
-          .fullScreenCover(isPresented: $showEmergency) {
-            EmergencyAlert()
-              .presentationBackground(.clear)
-          } message: {
-            Text("""
-            校园报警电话
-            
-            固定电话
-            0579-82232110
-            手机短号（移动、联通）
-            666110
-
-
-            附属医院急诊电话
-
-            固定电话
-            0579-89163755
-            手机短号（移动、联通）
-            666120
-            """)
-          }
-        }.padding(.top, 8)
+        homeHeader
         TimelineView(.everyMinute) { time in
           if let week = TimetableWeek(containing: time.date, timeZone: CampusTime.zone) {
             WeekContent(week, refresh: refresh) { lessons in
