@@ -21,6 +21,7 @@ jobs:
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer"
           go version
+          sips -Z 1024 iOS/GoldenAge/Assets.xcassets/AppIcon.appiconset/AppIcon.png
           xcodebuild -version
           plutil -lint iOS/GoldenAge.xcodeproj/project.pbxproj iOS/GoldenAge/Info.plist iOS/CourseIsland/Info.plist
       - name: Build application and Live Activity
