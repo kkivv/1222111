@@ -1,0 +1,47 @@
+name: GDAG C4.2 IPA
+on:
+  push:
+    branches: [c42-build]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  iphone:
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - name: Core and project checks
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer"
+          go version
+          xcodebuild -version
+          plutil -lint iOS/GoldenAge.xcodeproj/project.pbxproj iOS/GoldenAge/Info.plist iOS/CourseIsland/Info.plist
+      - name: Build application and Live Activity
+        run: |
+          set -eo pipefail
+          xcodebuild -quiet -project iOS/GoldenAge.xcodeproj -scheme GoldenAge \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/Release" PATH="$PATH" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          app="$RUNNER_TEMP/Release/Build/Products/Release-iphoneos/GoldenAge.app"
+          xcrun lipo "$app/GoldenAge" -verify_arch arm64
+          xcrun lipo "$app/PlugIns/CourseIsland.appex/CourseIsland" -verify_arch arm64
+          test -f "$app/Regions.json"
+          test "$(plutil -extract NSSupportsLiveActivities raw "$app/Info.plist")" = true
+          test -d "$app/AlipaySDK.bundle"
+          mkdir Payload
+          ditto "$app" Payload/GoldenAge.app
+          zip -qry GDAG-C4.2-unsigned.ipa Payload
+          unzip -tq GDAG-C4.2-unsigned.ipa
+      - uses: actions/upload-artifact@v6
+        with:
+          name: GDAG-C4.2
+          path: GDAG-C4.2-unsigned.ipa
+          retention-days: 3
+          compression-level: 0
