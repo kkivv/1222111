@@ -1,0 +1,4 @@
+# Xcode invokes these scripts with macOS Bash even when sources travel through Windows.
+*.sh text eol=lf
+*.yml text eol=lf
+**/AlipaySDK binary

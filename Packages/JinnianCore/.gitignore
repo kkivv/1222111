@@ -1,0 +1,4 @@
+# Windows SwiftPM test bundle copies at package root
+/Info.plist
+/weeks.json
+/.build/
